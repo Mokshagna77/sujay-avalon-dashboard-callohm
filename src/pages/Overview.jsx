@@ -14,9 +14,9 @@ const DONUT_DATA = [
 
 const WEEK_DATA = MOCK_ANALYTICS.weekly.map((v,i) => ({ day:MOCK_ANALYTICS.weekLabels[i], calls:v }));
 
-export default function Overview() {
-  const { data: summary, loading: sLoading, error: sErr } = useSummary();
-  const { data: callData, loading: cLoading } = useCalls();
+export default function Overview({ agentId }) {
+  const { data: summary, loading: sLoading, error: sErr } = useSummary(agentId);
+  const { data: callData, loading: cLoading } = useCalls("today", agentId);
   const calls = callData?.calls || MOCK_CALLS;
 
   if (sLoading) return <Spinner />;

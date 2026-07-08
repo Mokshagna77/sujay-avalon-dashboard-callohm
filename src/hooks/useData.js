@@ -31,23 +31,26 @@ function useAsync(asyncFn, mockValue, deps = []) {
   return { data, loading, error };
 }
 
-export function useSummary() {
-  return useAsync(api.fetchSummary, mock.MOCK_SUMMARY);
+export function useSummary(agentId) {
+  const deps = [agentId];
+  return useAsync(() => api.fetchSummary(agentId), mock.MOCK_SUMMARY, deps);
 }
 
-export function useCalls(date = "today") {
-  return useAsync(() => api.fetchCalls(date), { calls: mock.MOCK_CALLS }, [date]);
+export function useCalls(date = "today", agentId) {
+  const deps = [date, agentId];
+  return useAsync(() => api.fetchCalls(date, agentId), { calls: mock.MOCK_CALLS }, deps);
 }
 
 export function useLeads() {
   return useAsync(api.fetchLeads, { leads: [] });
 }
 
-export function useAnalytics(range = "month") {
-  return useAsync(() => api.fetchAnalytics(range), mock.MOCK_ANALYTICS, [range]);
+export function useAnalytics(range = "month", agentId) {
+  const deps = [range, agentId];
+  return useAsync(() => api.fetchAnalytics(range, agentId), mock.MOCK_ANALYTICS, deps);
 }
 
-export function usePipeline() {
-  // Pipeline is derived from leads in real mode; mock returns static data
-  return useAsync(api.fetchLeads, mock.MOCK_PIPELINE);
+export function usePipeline(agentId) {
+  const deps = [agentId];
+  return useAsync(() => api.fetchLeads(agentId), mock.MOCK_PIPELINE, deps);
 }

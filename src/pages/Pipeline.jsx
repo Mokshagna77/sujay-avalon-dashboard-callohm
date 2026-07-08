@@ -1,12 +1,15 @@
 // src/pages/Pipeline.jsx
+import { useState, useEffect } from "react";
 import { BarChart3 } from "lucide-react";
+import { Card, Avatar, Spinner, ErrorMsg } from "../components/UI";
+import { usePipeline } from "../hooks/useData";
 import { MOCK_PIPELINE } from "../api/mockData";
 
 const COLS = [
-  { key:"new",        label:"New",        count:8,  bg:"#E6F1FB", tc:"#185FA5" },
-  { key:"interested", label:"Interested", count:11, bg:"#FAEEDA", tc:"#854F0B" },
-  { key:"siteVisit",  label:"Site visit", count:5,  bg:"#EEEDFE", tc:"#3C3489" },
-  { key:"closed",     label:"Closed",     count:6,  bg:"#EAF3DE", tc:"#3B6D11" },
+  { key:"new",        label:"New",        bg:"#E6F1FB", tc:"#185FA5" },
+  { key:"interested", label:"Interested", bg:"#FAEEDA", tc:"#854F0B" },
+  { key:"siteVisit",  label:"Site visit", bg:"#EEEDFE", tc:"#3C3489" },
+  { key:"closed",     label:"Closed",     bg:"#EAF3DE", tc:"#3B6D11" },
 ];
 
 function LeadCard({ lead }) {
@@ -29,7 +32,12 @@ function LeadCard({ lead }) {
   );
 }
 
-export default function Pipeline() {
+export default function Pipeline({ agentId }) {
+  const { data, loading, error } = usePipeline(agentId);
+  const pipeline = data || MOCK_PIPELINE;
+
+  if (loading) return <Spinner />;
+  if (error) return <ErrorMsg msg={error} />;
   return (
     <div style={{ padding:"clamp(16px, 4vw, 24px)" }}>
       <div style={{ 
@@ -43,9 +51,9 @@ export default function Pipeline() {
               <span style={{ fontSize:12, fontWeight:700, color:"var(--muted)",
                 textTransform:"uppercase", letterSpacing:"0.05em" }}>{col.label}</span>
               <span style={{ background:col.bg, color:col.tc, padding:"3px 10px",
-                borderRadius:100, fontSize:11, fontWeight:600 }}>{col.count}</span>
+                borderRadius:100, fontSize:11, fontWeight:600 }}>{(pipeline[col.key] || []).length}</span>
             </div>
-            {(MOCK_PIPELINE[col.key] || []).map((lead, i) => (
+            {(pipeline[col.key] || []).map((lead, i) => (
               <LeadCard key={i} lead={lead} />
             ))}
           </div>

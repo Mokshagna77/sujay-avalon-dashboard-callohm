@@ -1,5 +1,6 @@
 // src/App.jsx
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Overview from "./pages/Overview";
 import Calls from "./pages/Calls";
@@ -9,8 +10,15 @@ import Chat from "./pages/Chat";
 import Settings from "./pages/Settings";
 import Agents from "./pages/agents";
 import Telephony from "./pages/Telephony";
+import Contacts from "./pages/Contacts";
+import PhoneNumbers from "./pages/PhoneNumbers";
+import Inbound from "./pages/Inbound";
+import Outbound from "./pages/Outbound";
+
+const DEFAULT_AGENT_ID = import.meta.env.VITE_ELEVENLABS_AGENT_ID_CONTACTS || 'agent_sujay_avalon';
 
 export default function App() {
+  const [selectedAgentId, setSelectedAgentId] = useState(DEFAULT_AGENT_ID);
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <div style={{ display:"flex", minHeight:"100vh", background:"var(--bg)", color:"var(--text)", fontFamily:"'Urbanist', system-ui, sans-serif" }}>
@@ -57,15 +65,19 @@ export default function App() {
           </div>
 
           <Routes>
-            <Route path="/"          element={<Overview  />} />
-            <Route path="/overview"  element={<Overview  />} />
-            <Route path="/calls"     element={<Calls     />} />
-            <Route path="/pipeline"  element={<Pipeline  />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/chat"      element={<Chat      />} />
-            <Route path="/settings"  element={<Settings  />} />
-            <Route path="/agents"    element={<Agents />} />
-            <Route path="/telephony" element={<Telephony />} />
+            <Route path="/"          element={<Overview agentId={selectedAgentId} />} />
+            <Route path="/overview"  element={<Overview agentId={selectedAgentId} />} />
+            <Route path="/calls"     element={<Calls agentId={selectedAgentId} />} />
+            <Route path="/pipeline"  element={<Pipeline agentId={selectedAgentId} />} />
+            <Route path="/analytics" element={<Analytics agentId={selectedAgentId} />} />
+            <Route path="/chat"      element={<Chat agentId={selectedAgentId} />} />
+            <Route path="/settings"  element={<Settings agentId={selectedAgentId} />} />
+            <Route path="/agents"    element={<Agents agentId={selectedAgentId} onChangeAgent={setSelectedAgentId} />} />
+            <Route path="/telephony"   element={<Telephony agentId={selectedAgentId} />} />
+            <Route path="/contacts"    element={<Contacts agentId={selectedAgentId} />} />
+            <Route path="/phone-numbers" element={<PhoneNumbers agentId={selectedAgentId} />} />
+            <Route path="/inbound"     element={<Inbound agentId={selectedAgentId} />} />
+            <Route path="/outbound"    element={<Outbound agentId={selectedAgentId} />} />
           </Routes>
         </main>
       </div>

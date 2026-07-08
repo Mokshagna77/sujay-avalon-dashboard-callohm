@@ -75,9 +75,9 @@ class AgentAnalyticsRoutes {
    */
   static async getDashboardMetrics(req, res) {
     try {
-      const { date_range = '30days' } = req.query;
+      const { date_range = '30days', agentId } = req.query;
 
-      const metrics = {
+      const base = {
         totalCalls: 412,
         conversionRate: '14.6%',
         pipeline: '₹28Cr',
@@ -101,9 +101,53 @@ class AgentAnalyticsRoutes {
         ]
       };
 
+      if (agentId) {
+        if (agentId === 'agent_sujay_avalon') {
+          base.totalCalls = 156;
+          base.conversionRate = '16.2%';
+          base.pipeline = '₹18Cr';
+          base.monthly = [80, 95, 110, 125, 156];
+          base.weekly = [18, 22, 24, 20, 28];
+          base.byLocality = [
+            { name: 'Gachibowli', val: 55 },
+            { name: 'Banjara Hills', val: 48 },
+            { name: 'Hitec City', val: 42 },
+            { name: 'Kondapur', val: 35 },
+            { name: 'Madhapur', val: 30 },
+            { name: 'Jubilee Hills', val: 18 }
+          ];
+          base.byType = [
+            { name: '2BHK', val: 22 },
+            { name: '3BHK', val: 28 },
+            { name: '4BHK', val: 10 },
+            { name: 'Villa', val: 6 }
+          ];
+        } else {
+          base.totalCalls = 48;
+          base.conversionRate = '10.5%';
+          base.pipeline = '₹6Cr';
+          base.monthly = [20, 25, 30, 28, 48];
+          base.weekly = [6, 8, 10, 7, 12];
+          base.byLocality = [
+            { name: 'Gachibowli', val: 20 },
+            { name: 'Banjara Hills', val: 15 },
+            { name: 'Hitec City', val: 12 },
+            { name: 'Kondapur', val: 8 },
+            { name: 'Madhapur', val: 10 },
+            { name: 'Jubilee Hills', val: 5 }
+          ];
+          base.byType = [
+            { name: '2BHK', val: 12 },
+            { name: '3BHK', val: 10 },
+            { name: '4BHK', val: 4 },
+            { name: 'Villa', val: 3 }
+          ];
+        }
+      }
+
       res.json({
         success: true,
-        data: metrics
+        data: base
       });
     } catch (error) {
       res.status(500).json({ success: false, error: error.message });

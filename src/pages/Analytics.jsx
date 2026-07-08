@@ -6,8 +6,8 @@ import { MOCK_ANALYTICS } from "../api/mockData";
 
 const TYPE_COLORS = ["#378ADD","#EF9F27","#7F77DD","#1D9E75"];
 
-export default function Analytics() {
-  const { data, loading, error } = useAnalytics();
+export default function Analytics({ agentId }) {
+  const { data, loading, error } = useAnalytics("month", agentId);
   const d = data || MOCK_ANALYTICS;
 
   if (error) return <ErrorMsg msg={error} />;

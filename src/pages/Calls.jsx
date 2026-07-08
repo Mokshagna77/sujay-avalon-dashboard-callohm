@@ -7,9 +7,9 @@ import { MOCK_CALLS } from "../api/mockData";
 
 const FILTERS = [["all","All"],["hot","Hot"],["warm","Warm"],["cold","Cold"],["closed","Closed"]];
 
-export default function Calls() {
+export default function Calls({ agentId }) {
   const [filter, setFilter] = useState("all");
-  const { data, loading, error } = useCalls();
+  const { data, loading, error } = useCalls("today", agentId);
   const calls = data?.calls || MOCK_CALLS;
 
   if (error) return <ErrorMsg msg={error} />;

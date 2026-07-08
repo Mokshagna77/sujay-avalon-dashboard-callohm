@@ -57,7 +57,7 @@ const PropertySchema = {
   list_agent_id: String,
   list_agent_name: String,
   list_agent_phone: String,
-  listing_status: String, // 'active', 'sold', 'pending', 'expired'
+  listing_status: String, 
   
   // Media
   photos: [String], // URLs
@@ -77,4 +77,4 @@ const PropertySchema = {
   last_updated_from_mls: Date
 };
 
-module.exports = PropertySchema;
+module.exports = propertySchema;

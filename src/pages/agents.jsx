@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Mic, Play, Pause, X, Search, ChevronDown, ChevronUp, Clock, Info, Check, Edit, Save, RefreshCw, Bot, MessageSquare } from 'lucide-react';
+import { Mic, Play, Pause, X, Search, ChevronDown, ChevronUp, Clock, Info, Check, Edit, Save, RefreshCw, Bot, MessageSquare, Users } from 'lucide-react';
 import { getAgent, getConfiguredAgentId, getVoice, listVoices, updateAgent } from '../api/agents.js';
 import AgentPreviewModal from './Agents/AgentPreviewModal.jsx';
 
@@ -7,6 +7,7 @@ function toast(msg, type) {
   console.log(`[${type || 'info'}] ${msg}`);
 }
 const AGENT_ID = import.meta.env.VITE_ELEVENLABS_AGENT_ID_CONTACTS || getConfiguredAgentId();
+const DEFAULT_AGENT_ID = AGENT_ID || 'agent_sujay_avalon';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -50,7 +51,7 @@ function InfoRow({ label, value, mono }) {
         {value || '—'}
       </div>
     </div>
-  );
+  );  
 }
 
 function VoiceModal({ open, currentVoiceId, onClose, onSelect, saving }) {
@@ -240,7 +241,7 @@ function VoiceModal({ open, currentVoiceId, onClose, onSelect, saving }) {
   );
 }
 
-export default function AgentsPage() {
+export default function AgentsPage({ agentId, onChangeAgent }) {
   const [agent, setAgent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -501,11 +502,22 @@ export default function AgentsPage() {
                     {agent.name || 'Agent'}
                   </div>
                   <div style={{ fontFamily: 'var(--mono)', fontSize: 11.5, color: 'var(--muted)', marginTop: 3 }}>
-                    {AGENT_ID}
+                    {DEFAULT_AGENT_ID}
                   </div>
                 </div>
               </div>
-              <span className="chip ok"><span className="swatch"/>Active</span>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {onChangeAgent && (
+                  <button
+                    className="btn primary"
+                    onClick={() => onChangeAgent(DEFAULT_AGENT_ID)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}
+                  >
+                    <Users size={13}/> Use in Dashboard
+                  </button>
+                )}
+                <span className="chip ok"><span className="swatch"/>Active</span>
+              </div>
             </div>
           </div>
 

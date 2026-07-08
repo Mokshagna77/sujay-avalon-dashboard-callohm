@@ -1,12 +1,10 @@
 // ============================================================
 //  src/api/callohm.js
-//  All API calls go here. Replace BASE_URL and endpoints
-//  with your real Callohm / voice-bot backend URLs.
+//  All API calls go here.
 // ============================================================
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
-// Helper: attach auth header if you use an API key or JWT
 function headers() {
   const token = localStorage.getItem("callohm_token");
   return {
@@ -31,8 +29,6 @@ async function post(path, body) {
   return res.json();
 }
 
-// ─── Calls ────────────────────────────────────────────────
-// Expected shape: { calls: [{ id, name, phone, type, area, budget, duration, time, status, transcript }] }
 function formatDuration(seconds) {
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
@@ -52,14 +48,13 @@ function getStatus(c) {
   return 'completed';
 }
 
-export const fetchCalls = async (date) => {
+export const fetchCalls = async (date, agentId) => {
   try {
     const STATIC_KEY = import.meta.env.VITE_STATIC_KEY_REALESTATE;
-    const agentId = import.meta.env.VITE_ELEVENLABS_AGENT_ID_CONTACTS;
-    if (!STATIC_KEY || !agentId) throw new Error('Missing env vars');
-    
-    // Try ElevenLabs conversations API first
-    const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversations?agent_id=${agentId}&page_size=50`, {
+    const configuredAgentId = import.meta.env.VITE_ELEVENLABS_AGENT_ID_CONTACTS;
+    if (!STATIC_KEY || !configuredAgentId) throw new Error('Missing env vars');
+
+    const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversations?agent_id=${configuredAgentId}&page_size=50`, {
       headers: {
         'xi-api-key': STATIC_KEY,
         'Accept': 'application/json'
@@ -80,34 +75,103 @@ export const fetchCalls = async (date) => {
           duration: formatDuration(c.duration_seconds || 0),
           time: formatTime(c.created_at),
           status: getStatus(c),
-          transcript: c.transcript || ''
+          transcript: c.transcript || '',
+          agentId: configuredAgentId
         }))
       };
     }
   } catch (e) {
     console.warn('ElevenLabs calls fetch failed:', e);
   }
-  // Fallback to mock
-  return get(`/calls?date=${date}`);
+  const qs = new URLSearchParams({ date });
+  if (agentId) qs.set('agentId', agentId);
+  return get(`/calls?${qs.toString()}`);
 };
 
 // ─── Leads ────────────────────────────────────────────────
-// Expected shape: { leads: [{ id, name, phone, status, property, budget, stage, assignedTo }] }
-export const fetchLeads = () => get("/leads");
+export const fetchLeads = (agentId) => {
+  const qs = new URLSearchParams();
+  if (agentId) qs.set('assigned_to', agentId);
+  const qsStr = qs.toString();
+  return get(qsStr ? `/leads?${qsStr}` : '/leads').then(d => d.data || d);
+};
 export const updateLeadStage = (id, stage) => post(`/leads/${id}/stage`, { stage });
 
 // ─── Analytics ────────────────────────────────────────────
-// Expected shape: { totalCalls, avgDuration, conversions, hotLeads, weeklyData, monthlyData, byLocality, byType }
-export const fetchAnalytics = (range = "month") => get(`/analytics?range=${range}`);
+export const fetchAnalytics = (range = "month", agentId) => {
+  const qs = new URLSearchParams({ range });
+  if (agentId) qs.set('agentId', agentId);
+  return get(`/analytics?${qs.toString()}`).then(d => d.data || d);
+};
 
 // ─── AI Chat ──────────────────────────────────────────────
-// Sends a user message to your voice bot's chat endpoint
-// Expected shape: { reply: "string" }
 export const sendChatMessage = (message, history) =>
   post("/chat", { message, history });
 
 // ─── Dashboard summary ────────────────────────────────────
-export const fetchSummary = () => get("/dashboard/summary");
+export const fetchSummary = (agentId) => {
+  const qs = new URLSearchParams();
+  if (agentId) qs.set('agentId', agentId);
+  const qsStr = qs.toString();
+  return get(qsStr ? `/dashboard/summary?${qsStr}` : '/dashboard/summary');
+};
+
+// ─── Contacts ────────────────────────────────────────────
+export const fetchContacts = () => get("/contacts");
+export const createContact = (data) => post("/contacts", data);
+export const updateContact = (id, data) => post(`/contacts/${id}`, data);
+export const deleteContact = (id) => post(`/contacts/${id}/delete`, {});
+
+// ─── Phone Numbers ──────────────────────────────────────
+export const fetchPhoneNumbers = () => get("/phone-numbers");
+export const addPhoneNumber = (data) => post("/phone-numbers", data);
+
+export const downloadContactTemplate = () => `${BASE_URL}/contacts/template`;
+export const downloadPhoneTemplate = () => `${BASE_URL}/phone-numbers/template`;
+export const uploadContacts = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return fetch(`${BASE_URL}/contacts/upload`, {
+    method: 'POST',
+    headers: { Authorization: headers()['Authorization'] || '' },
+    body: form,
+  }).then(async r => {
+    const text = await r.text();
+    if (!r.ok) throw new Error(`Upload failed ${r.status}: ${text}`);
+    return JSON.parse(text);
+  });
+};
+export const uploadPhoneNumbers = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return fetch(`${BASE_URL}/phone-numbers/upload`, {
+    method: 'POST',
+    headers: { Authorization: headers()['Authorization'] || '' },
+    body: form,
+  }).then(async r => {
+    const text = await r.text();
+    if (!r.ok) throw new Error(`Upload failed ${r.status}: ${text}`);
+    return JSON.parse(text);
+  });
+};
+export const updatePhoneNumber = (id, data) => post(`/phone-numbers/${id}`, data);
+export const deletePhoneNumber = (id) => post(`/phone-numbers/${id}/delete`, {});
+
+// ─── Inbound Calls ──────────────────────────────────────
+export const fetchInboundCalls = (date, agentId) => {
+  const qs = new URLSearchParams({ date });
+  if (agentId) qs.set('agentId', agentId);
+  return get(`/inbound?${qs.toString()}`);
+};
+export const transferCall = (callId, data) => post(`/plivo/call/${callId}/transfer`, data);
+
+// ─── Outbound Calls ─────────────────────────────────────
+export const fetchOutboundCalls = (date, agentId) => {
+  const qs = new URLSearchParams({ date });
+  if (agentId) qs.set('agentId', agentId);
+  return get(`/outbound?${qs.toString()}`);
+};
+export const initiateOutboundCall = (data) => post("/outbound/call", data);
 
 // ─── Mock fallbacks (used when API_URL is not set) ────────
 export const MOCK_MODE = !import.meta.env.VITE_API_BASE_URL;
